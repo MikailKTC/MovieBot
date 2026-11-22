@@ -1,5 +1,5 @@
-# Name:
-# Student ID:
+# Name: Mikail Katircio
+# Student ID: 261341710
 
 import math
 
