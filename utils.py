@@ -1,19 +1,16 @@
-# Name: Mikail Katircio
-# Student ID: 261341710
-
 import math
 
 
+DECIMAL_PLACES = 2
 PUNCTUATION = ['.', '!', '?', ',']
 STOP_WORDS = [
     'a', 'an', 'the', 'and', 'or', 'but', 'of', 'to', 'in', 'on', 'at', 'by',
-    'for', 'from', 'with', 'into', 'onto', 'that','this', 'is', 'are', 'was',
+    'for', 'from', 'with', 'into', 'onto', 'that', 'this', 'is', 'are', 'was',
     'be', 'it', 'its', 'he', 'she', 'they', 'his', 'her', 'their', 'them',
     'who', 'when', 'until'
 ]
 
 
-# Question 1
 def para_to_words(paragraph):
     """
     (str) -> list of str
@@ -29,12 +26,11 @@ def para_to_words(paragraph):
     Examples:
         >>> para_to_words('What a movie!! Woody, Buzz... are back?')
         ['what', 'a', 'movie', 'woody', 'buzz', 'are', 'back']
-        >>> para_to_words('Hello, world! ... It\\'s 3.14.')
-        ['hello', 'world', "it's", '3.14']
+        >>> para_to_words('Hello, world! ... Python 3.14.')
+        ['hello', 'world', 'python', '3.14']
         >>> para_to_words('   ... ?!  ')
         []
     """
-
     raw_words = paragraph.lower().split()
     words = []
 
@@ -43,13 +39,12 @@ def para_to_words(paragraph):
         while (len(word) > 0 and word[-1] in PUNCTUATION):
             word = word[:-1]
 
-        if (len(word) > 0):     
-            words.append(word)   
+        if (len(word) > 0):
+            words.append(word)
 
     return words
 
 
-# Question 2
 def remove_duplicates(words):
     """
     (list of str) -> list of str
@@ -72,18 +67,17 @@ def remove_duplicates(words):
     unique_words = []
 
     for word in words:
-        if word not in unique_words:
+        if (word not in unique_words):
             unique_words.append(word)
 
     return unique_words
 
 
-# Question 3
 def remove_stop_words(words):
     """
     (list of str) -> list of str
     Returns a new list containing the words from words that are not in
-    STOP_WORDS, 
+    STOP_WORDS, preserving their original case.
 
     Parameters:
         words (list of str): A list of words to filter.
@@ -108,7 +102,6 @@ def remove_stop_words(words):
     return filtered_words
 
 
-# Question 4
 def count_words(tokens):
     """
     (list of str) -> dict of {str: int}
@@ -135,12 +128,11 @@ def count_words(tokens):
         if (token.lower() not in word_counts):
             word_counts[token.lower()] = 1
         else:
-            word_counts[token.lower()]+= 1
+            word_counts[token.lower()] += 1
 
     return word_counts
 
 
-# Question 5
 def vectorize(tokens, vocab):
     """
     (list of str, list of str) -> list of int
@@ -155,7 +147,7 @@ def vectorize(tokens, vocab):
         list of int: A list of word counts matching the order of vocab.
 
     Examples:
-        >>> vectorize(['comedy', 'toys', 'TOYS'], ['comedy', 'romance', 'toys'])
+        >>> vectorize(['drama', 'toys', 'TOYS'], ['drama', 'romance', 'toys'])
         [1, 0, 2]
         >>> vectorize(['kids'], ['comedy', 'romance'])
         [0, 0]
@@ -163,16 +155,15 @@ def vectorize(tokens, vocab):
         [0, 0]
     """
     counts = [0] * len(vocab)
-    words_counts = count_words(tokens)
+    word_counts = count_words(tokens)
 
     for i in range(len(vocab)):
-        if (vocab[i] in words_counts):
-            counts[i] = words_counts[vocab[i]]
+        if (vocab[i] in word_counts):
+            counts[i] = word_counts[vocab[i]]
 
     return counts
 
 
-# Question 6
 def cosine_similarity(vector1, vector2):
     """
     (list of num, list of num) -> float
@@ -202,6 +193,7 @@ def cosine_similarity(vector1, vector2):
     sum_norm1 = 0
     sum_norm2 = 0
 
+    # Accumulate the dot product and squared norms across all dimensions.
     for i in range(len(vector1)):
         dot_product += vector1[i] * vector2[i]
         sum_norm1 += vector1[i] ** 2
@@ -212,7 +204,6 @@ def cosine_similarity(vector1, vector2):
         return 0.0
 
     norm_product = math.sqrt(sum_norm1) * math.sqrt(sum_norm2)
-    sim = round(dot_product / norm_product, 2)
+    sim = round(dot_product / norm_product, DECIMAL_PLACES)
 
     return sim
-

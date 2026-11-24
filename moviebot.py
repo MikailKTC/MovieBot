@@ -1,12 +1,10 @@
-# Name: Mikail Katircio
-# Student ID: 261341710
-
 from data_loader import *
 
 
+INFO_PREFIX = 'info '
 NUM_RESULTS = 3
 
-# Question 10
+
 def pick_top(movies, scores, num_results):
     """
     (list of Movie, list of float, int) -> list of Movie
@@ -22,37 +20,38 @@ def pick_top(movies, scores, num_results):
         list of Movie: The top-scoring Movie objects in descending order.
 
     Examples:
-        >>> m1 = Movie('A', ['drama'], 'a')
-        >>> m2 = Movie('B', ['drama'], 'b')
-        >>> m3 = Movie('C', ['drama'], 'c')
-        >>> [m.title for m in pick_top([m1, m2, m3], [0.2, 0.5, 0.2], 2)]
-        ['B', 'A']
-        >>> pick_top([], [], 3)
-        []
-        >>> [m.title for m in pick_top([m1, m2], [0.4, 0.4], 5)]
-        ['A', 'B']
+            >>> m1 = Movie('A', ['drama'], 'a')
+            >>> m2 = Movie('B', ['drama'], 'b')
+            >>> m3 = Movie('C', ['drama'], 'c')
+            >>> top = pick_top([m1, m2, m3], [0.2, 0.5, 0.2], 2)
+            >>> (top[0].title, top[1].title)
+            ('B', 'A')
+            >>> pick_top([], [], 3)
+            []
+            >>> top2 = pick_top([m1, m2], [0.4, 0.4], 5)
+            >>> (top2[0].title, top2[1].title)
+            ('A', 'B')
     """
     top_movies = []
-    used_indices = []
+    remaining_movies = movies[:]
+    remaining_scores = scores[:]
 
-    if(num_results > len(movies)):
+    if (num_results > len(movies)):
         num_results = len(movies)
 
+    # Repeatedly extract the highest-scoring movie while preserving ties.
     for i in range(num_results):
-        best_score = -1.0
         best_index = 0
 
-        for j in range(len(scores)):
-            if (scores[j] > best_score and j not in used_indices):
-                best_score = scores[j]
+        for j in range(1, len(remaining_scores)):
+            if (remaining_scores[j] > remaining_scores[best_index]):
                 best_index = j
 
-        top_movies.append(movies[best_index])
-        used_indices.append(best_index)
+        top_movies.append(remaining_movies.pop(best_index))
+        remaining_scores.pop(best_index)
 
     return top_movies
 
-# Question 11
 class MovieBot:
     """
     Chatbot that manages a movie inventory and recommends films based on
@@ -66,7 +65,7 @@ class MovieBot:
         """
         (MovieBot, str) -> NoneType
         Initializes MovieBot by loading movies from a CSV file into a
-        dictionary keyed by title.
+        dictionary keyed by lowercase title.
 
         Parameters:
             movies_csv (str): The path to the CSV file of movies.
@@ -88,13 +87,12 @@ class MovieBot:
         self.movies = {}
         movies_list = create_movie_list(movies_csv)
 
-        # Store each unique movie
+        # Store each unique movie by lowercase title, skipping duplicates.
         for movie in movies_list:
             if (movie.title.lower() not in self.movies):
                 self.movies[movie.title.lower()] = movie
             else:
-                print('Duplicate movie: ' + str(movie.title)) 
-
+                print('Duplicate movie: ' + str(movie.title))
 
     def get_movie(self, title):
         """
@@ -118,11 +116,11 @@ class MovieBot:
         """
         clean_title = title.lower().strip()
 
+        # Return the matching movie or raise a KeyError if not found.
         if (clean_title in self.movies):
             return self.movies[clean_title]
         else:
             raise KeyError(title)    
-
 
     def recommend(self, prompt, num_results=NUM_RESULTS):
         """
@@ -139,10 +137,12 @@ class MovieBot:
 
         Examples:
             >>> bot = MovieBot('movies.csv')
-            >>> [m.title for m in bot.recommend('young man fall in love')]
-            ['The Notebook', 'Paddington']
-            >>> [m.title for m in bot.recommend('ocean adventure', 2)]
-            ['Finding Nemo', 'Paddington']
+            >>> recs = bot.recommend('young man fall in love')
+            >>> (recs[0].title, recs[1].title)
+            ('The Notebook', 'Paddington')
+            >>> recs2 = bot.recommend('ocean adventure', 2)
+            >>> (recs2[0].title, recs2[1].title)
+            ('Finding Nemo', 'Paddington')
             >>> bot.recommend('the')
             []
         """
@@ -150,17 +150,15 @@ class MovieBot:
         matching_movies = []
 
         # Compute similarity scores and exclude movies with 0.0 similarity.
-        for title_movie in self.movies:
-            movie = self.movies[title_movie]
-            similarity = movie.similar_movie(prompt.lower().strip())
+        for movie_title in self.movies:
+            movie = self.movies[movie_title]
+            similarity = movie.similar_movie(prompt)
             if (similarity != 0.0):
                 matching_movies.append(movie)
                 scores.append(similarity)
 
         return pick_top(matching_movies, scores, num_results)
 
-
-    # Question 12
     def chat(self):
         """
         (MovieBot) -> NoneType
@@ -196,7 +194,7 @@ class MovieBot:
             Goodbye!
         """
         print('Welcome to MovieBot!')
-        
+
         while (True):
             user_input = input('What do you want to watch? ').lower().strip()
 
@@ -205,18 +203,20 @@ class MovieBot:
                 break
 
             # Look up and display details when the user asks for movie info.
-            elif (user_input[:5] == 'info '):
+            elif (user_input[:len(INFO_PREFIX)] == INFO_PREFIX):
                 try:
-                    movie = self.get_movie(user_input[5:].strip())
+                    title = user_input[len(INFO_PREFIX):].strip()
+                    movie = self.get_movie(title)
                     print(movie)
                 except KeyError:
                     print('I do not know that movie.')
-            
-            # Recommend matching movies based on the user's description.   
+
+            # Recommend matching movies based on the user's description.
             else:
                 recommended_movies = self.recommend(user_input)
                 if (len(recommended_movies) == 0):
                     print('Sorry, I could not find a match.')
                 else:
                     for i in range(len(recommended_movies)):
-                        print(str(i + 1) + '. ' + recommended_movies[i].title)
+                        title = recommended_movies[i].title
+                        print(str(i + 1) + '. ' + title)

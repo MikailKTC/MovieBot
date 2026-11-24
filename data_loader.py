@@ -1,13 +1,11 @@
-# Name: Mikail Katircio
-# Student ID: 261341710
-
 from movie import *
 
+
+FIELD_SEPARATOR = ','
 GENRE_SEPARATOR = ';'
 NUM_FIELDS = 3
 
 
-# Question 9
 def create_movie_list(csv_filename):
     """
     (str) -> list of Movie
@@ -37,23 +35,25 @@ def create_movie_list(csv_filename):
     except FileNotFoundError:
         print('File not found: ' + csv_filename)
         return movie_list
-    
+
     # Skip the header line.
-    file.readline()  
+    file.readline()
 
     for line in file:
         if (line.strip() == ''):
             continue
 
-        movie_data = line.strip().split(',')
-        
+        # Split the row into fields and verify the minimum field count.
+        movie_data = line.strip().split(FIELD_SEPARATOR)
         if (len(movie_data) < NUM_FIELDS):
-            print('Skipping row: A row needs at least 3 fields.')
+            print('Skipping row: A row needs at least '
+                  + str(NUM_FIELDS) + ' fields.')
             continue
 
         title = movie_data[0].strip()
         raw_genres = movie_data[1].strip().lower().split(GENRE_SEPARATOR)
-        description = ','.join(movie_data[NUM_FIELDS - 1:]).strip()
+        desc_parts = movie_data[NUM_FIELDS - 1:]
+        description = FIELD_SEPARATOR.join(desc_parts).strip()
 
         # Clean each genre and remove empty genres.
         genres = []
@@ -61,6 +61,7 @@ def create_movie_list(csv_filename):
             if (len(genre.strip()) != 0):
                 genres.append(genre.strip())
 
+        # Instantiate a Movie object and skip rows with invalid attributes.
         try:
             movie = Movie(title, genres, description)
             movie_list.append(movie)
@@ -68,5 +69,4 @@ def create_movie_list(csv_filename):
             print('Skipping row: ' + str(error))
 
     file.close()
-    
     return movie_list

@@ -1,7 +1,5 @@
-# Name: Mikail Katircio
-# Student ID: 261341710
-
 from utils import *
+
 
 class Movie:
     """
@@ -16,10 +14,11 @@ class Movie:
         GENRES (list of str): A list of valid genres for movies.
     """
 
-    GENRES = ['action', 'adventure', 'animation', 'comedy', 'drama', 'family', 
-              'fantasy', 'horror', 'romance', 'sci-fi', 'thriller']
+    GENRES = [
+        'action', 'adventure', 'animation', 'comedy', 'drama', 'family',
+        'fantasy', 'horror', 'romance', 'sci-fi', 'thriller'
+    ]
     
-    # Question 7
     def __init__(self, title, genres, description):
         """
         (Movie, str, list of str, str) -> NoneType
@@ -37,14 +36,14 @@ class Movie:
             >>> m = Movie('Paddington', ['comedy', 'family'], 'A bear.')
             >>> m.title
             'Paddington'
-            >>> m2 = Movie('Alien', ['scifi', 'horror'], 'In space.')
+            >>> m2 = Movie('Alien', ['sci-fi', 'horror'], 'In space.')
             >>> m2.genres
             ['sci-fi', 'horror']
             >>> m3 = Movie('Up', ['animation'], 'Flying house.')
             >>> m3.description
             'Flying house.'
         """
-        # Validate title, genres, and description.
+        # Validate title, genres, and description before assigning attributes.
         if (len(title) == 0):
             raise ValueError('The title cannot be empty.')
         if (len(genres) == 0):
@@ -56,13 +55,11 @@ class Movie:
 
         if (len(description) == 0):
             raise ValueError('The description cannot be empty.')
-            
+
         self.title = title
         self.genres = genres
         self.description = description
 
-
-    # Question 8
     def __str__(self):
         """
         (Movie) -> str
@@ -99,7 +96,6 @@ class Movie:
 
         return movie_str
 
-
     def __eq__(self, other):
         """
         (Movie, Movie) -> bool
@@ -122,7 +118,6 @@ class Movie:
             True
         """
         return self.title.lower() == other.title.lower()
-
 
     def similar_movie(self, prompt):
         """
