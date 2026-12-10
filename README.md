@@ -72,6 +72,9 @@ Goodbye!
 * **Privacy-Preserving Personalization:** Rather than collecting personally identifiable information (PII), tailored watch histories and genre preferences can be stored locally in an anonymous profile with a built-in reset command.
 
 ---
+## Academic Source & Context
+
+Source: COMP 202 — Foundations of Programming, McGill University (Fall 2026).
 
 ## Author
 
